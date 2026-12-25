@@ -1,44 +1,136 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <title>Latin Chat</title>
-  <style>
-    body { max-width:600px; margin:20px auto; }
-    #messages { list-style:none; padding:0; }
-    #messages li { padding:8px; margin:4px; background:#f0f0f0; }
-    #form { display:flex; gap:6px; }
-    input { flex:1; padding:6px; }
-    button { padding:6px 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LATIN CHAT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, sans-serif}
+body{background:#000;color:#eee;padding:24px;max-width:620px;margin:0 auto}
+.header{text-align:center;margin-bottom:30px}
+h1{font-size:36px;color:#fff;margin-bottom:8px}
+.subtitle{color:#aaa;margin-bottom:12px}
+.tag-green{color:#4ade80;background:#123b22;padding:4px 10px;border-radius:999px;font-size:14px;display:inline-block}
+.section{margin:28px 0}
+.section h3{margin-bottom:10px;color:#fff}
+.desc{color:#999;font-size:14px;margin-bottom:10px}
+.add-row{display:flex;gap:8px}
+#singerInput{flex:1;padding:10px 12px;border:1px solid #333;background:#111;color:#fff;border-radius:8px;font-size:16px}
+#addBtn{padding:10px 16px;background:#225533;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.tag-list{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:#222;padding:6px 10px;border-radius:6px;font-size:14px;cursor:pointer}
+.match-box{background:#111;padding:20px;border-radius:12px;text-align:center;margin-top:12px}
+.match-box h2{margin-bottom:8px}
+.match-box p{color:#aaa;font-size:14px;margin-bottom:16px}
+#matchBtn{width:100%;padding:12px;border:none;border-radius:8px;font-size:16px}
+#matchBtn:disabled{background:#222;color:#666;cursor:not-allowed}
+#matchBtn.enabled{background:#225533;color:#fff;cursor:pointer}
+.suggest-row{display:flex;gap:8px}
+#suggestInput{flex:1;padding:10px 12px;border:1px solid #333;background:#111;color:#fff;border-radius:8px}
+#submitSuggest{padding:10px 16px;background:#333;color:#fff;border:none;border-radius:8px}
+.info-item{display:flex;align-items:center;gap:8px;color:#bbb;margin:8px 0;font-size:14px}
+
+/* 聊天页面，默认隐藏 */
+#chatPage{display:none}
+#chatTitle{text-align:center;margin-bottom:16px}
+#chatBox{height:320px;overflow-y:auto;background:#111;padding:12px;border-radius:10px;margin-bottom:10px}
+.msg{margin:6px 0;padding:8px;border-radius:8px;max-width:75%}
+.msg.other{background:#222}
+.msg.me{background:#225533;margin-left:auto}
+.chat-input-row{display:flex;gap:8px}
+#chatInput{flex:1;padding:10px;background:#111;border:1px solid #333;color:#fff;border-radius:8px}
+#sendMsg{padding:10px 14px;background:#225533;color:#fff;border:none;border-radius:8px}
+</style>
 </head>
 <body>
-  <ul id="messages"></ul>
-  <form id="form" action="">
-    <input id="input" autocomplete="off" />
-    <button>发送</button>
-  </form>
+<div id="homePage">
+  <div class="header">
+    <h1>LATIN CHAT</h1>
+    <div class="subtitle">Meet. Chat. Move on.</div>
+    <span class="tag-green">无需注册 · 匿名聊天</span>
+  </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-    const form = document.getElementById('form');
-    const input = document.getElementById('input');
-    const messages = document.getElementById('messages');
+  <div class="section">
+    <h3>1. 你喜欢哪些歌手？</h3>
+    <div class="desc">输入歌手名字，可以添加多位。名字只会显示为你的兴趣，不会显示真实身份。</div>
+    <div class="add-row">
+      <input id="singerInput" placeholder="输入歌手名字...">
+      <button id="addBtn">添加</button>
+    </div>
+    <div class="tag-list" id="tagList"></div>
+    <div class="desc">点击歌手标签可以移除。至少添加一位你喜欢的歌手。</div>
+  </div>
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (input.value) {
-        socket.emit('chat message', input.value);
-        input.value = '';
-      }
-    });
+  <div class="section">
+    <h3>2. 开始匿名匹配</h3>
+    <div class="match-box">
+      <h2>准备好认识新朋友了吗？</h2>
+      <p>系统将优先寻找至少喜欢一位相同歌手的人。</p>
+      <button id="matchBtn" disabled>开始匿名匹配</button>
+    </div>
+  </div>
 
-    socket.on('chat message', (msg) => {
-      const li = document.createElement('li');
-      li.textContent = msg;
-      messages.appendChild(li);
-    });
-  </script>
-</body>
-</html>
+  <div class="section">
+    <h3>3. 新歌手建议</h3>
+    <div class="desc">如果你喜欢的歌手尚未出现在公共名单中，可以提交给管理员审核。</div>
+    <div class="suggest-row">
+      <input id="suggestInput" placeholder="建议新增的歌手...">
+      <button id="submitSuggest">提交</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>安全与隐私</h3>
+    <div class="info-item"><span>✓</span> 匿名身份，不展示真实姓名</div>
+    <div class="info-item"><span>🗨</span> 举报和拉黑功能（后续扩展）</div>
+    <div class="info-item"><span>⟳</span> 结束后可以重新匹配</div>
+  </div>
+</div>
+
+<div id="chatPage">
+  <div id="chatTitle">正在和匹配对象聊天</div>
+  <div id="chatBox"></div>
+  <div class="chat-input-row">
+    <input id="chatInput" placeholder="输入消息...">
+    <button id="sendMsg">发送</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const tagListEl = document.getElementById('tagList');
+const singerInput = document.getElementById('singerInput');
+const addBtn = document.getElementById('addBtn');
+const matchBtn = document.getElementById('matchBtn');
+const homePage = document.getElementById('homePage');
+const chatPage = document.getElementById('chatPage');
+const chatBox = document.getElementById('chatBox');
+const chatInput = document.getElementById('chatInput');
+const sendMsgBtn = document.getElementById('sendMsg');
+
+let mySingers = [];
+
+function updateMatchButton(){
+  if(mySingers.length > 0){
+    matchBtn.disabled = false;
+    matchBtn.classList.add('enabled');
+  }else{
+    matchBtn.disabled = true;
+    matchBtn.classList.remove('enabled');
+  }
+}
+
+function renderTags(){
+  tagListEl.innerHTML = '';
+  mySingers.forEach((name, idx)=>{
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.innerText = name;
+    span.onclick = ()=>{
+      mySingers.splice(idx,1);
+      renderTags();
+      updateMatchButton();
+    }
+    tagListEl.appendChild(span);
+  }
