@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <ul id="messages"></ul>
+  <form action="">
+    <input id="input" autocomplete="off">
+    <button>发送</button>
+  </form>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const form = document.querySelector('form');
+    const input = document.getElementById('input');
+    const messages = document.getElementById('messages');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if(input.value){
+        socket.emit('chat message', input.value);
+        input.value = '';
+      }
+    });
+    socket.on('chat message', (msg) => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      messages.appendChild(li);
+    });
+  </script>
+</body>
+</html>
