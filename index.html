@@ -52,7 +52,7 @@ h1{font-size:36px;color:#fff;margin-bottom:8px}
 
   <div class="section">
     <h3>1. 你喜欢哪些歌手？</h3>
-    <div class="desc">输入歌手名字，可以添加多位。名字大小写不影响匹配，例如 Chencho 和 chencho 视为同一个。</div>
+    <div class="desc">输入歌手名字，可以添加多位。名字大小写不影响匹配。</div>
     <div class="add-row">
       <input id="singerInput" placeholder="输入歌手名字...">
       <button id="addBtn">添加</button>
@@ -120,4 +120,96 @@ function updateMatchButton(){
   if(mySingers.length > 0){
     matchBtn.disabled = false;
   }else{
-    matchBtn.disabled
+    matchBtn.disabled = true;
+  }
+}
+
+function function renderTags(){
+   tagListEl.innerHTML = '';
+   mySingers.forEach((name, idx)=>{
+     const span = document.createElement('span');
+     span.className = 'tag';
+     span.innerText = name;
+     span.onclick = ()=>{
+       if(matching) return;
+       mySingers.splice(idx,1);
+       renderTags();
+       updateMatchButton();
+     }
+     tagListEl.appendChild(span);
+   });
+   updateMatchButton();
+ }
+ function addSinger(){
+   const val = singerInput.value.trim();
+   // 去重时也忽略大小写
+   if(val && !mySingers.some(s => s.toLowerCase() === val.toLowerCase())){
+     mySingers.push(val);
+     renderTags();
+   }
+   singerInput.value = '';
+ }
+ addBtn.onclick = addSinger;
+ singerInput.onkeydown = (e)=>{ if(e.key === 'Enter') addSinger(); };
+ matchBtn.onclick = ()=>{
+   if(mySingers.length === 0) return;
+   matching = true;
+   socket.emit('startMatch', mySingers);
+   matchTitle.innerText = "匹配中，请等待...";
+   matchDesc.innerText = "正在为你寻找有共同歌手的人，最长等待 45 秒。";
+   matchBtn.style.display = 'none';
+   cancelBtn.style.display = 'block';
+ };
+ cancelBtn.onclick = ()=>{
+   socket.emit('cancelMatch');
+   backToHome('已取消匹配');
+ };
+ function backToHome(reason){
+   matching = false;
+   matchTitle.innerText = "准备好认识新朋友了吗？";
+   matchDesc.innerText = reason || "系统将优先寻找至少喜欢一位相同歌手的人。";
+   matchBtn.style.display = 'block';
+   cancelBtn.style.display = 'none';
+   matchBtn.innerText = "开始匿名匹配";
+ }
+ // 后端超时：45 秒没配上，退回主页
+ socket.on('matchTimeout', ()=>{
+   backToHome('暂时没有匹配到，你可以换一批歌手后再试。');
+ });
+ // 手动取消在后端的回执
+ socket.on('matchCanceled', ()=>{
+   backToHome('已取消匹配');
+ });
+ socket.on('matched', ()=>{
+   matching = false;
+   homePage.style.display = 'none';
+   chatPage.style.display = 'block';
+ });
+ socket.on('chatMessage', (data)=>{
+   const div = document.createElement('div');
+   div.className = data.isMe ? "msg me" : "msg other";
+   div.innerText = data.text;
+   chatBox.appendChild(div);
+   chatBox.scrollTop = chatBox.scrollHeight;
+ });
+ sendMsgBtn.onclick = ()=>{
+   const text = chatInput.value.trim();
+   if(text){
+     socket.emit('sendChat', text);
+     chatInput.value = '';
+   }
+ };
+ chatInput.onkeydown = (e)=>{
+   if(e.key === 'Enter') sendMsgBtn.click();
+ };
+ document.getElementById('submitSuggest').onclick = ()=>{
+   const val = document.getElementById('suggestInput').value.trim();
+   if(val){
+     socket.emit('suggestSinger', val);
+     alert("感谢提交！");
+     document.getElementById('suggestInput').value = '';
+   }
+ };
+ </script>
+ </body>
+ </html>
