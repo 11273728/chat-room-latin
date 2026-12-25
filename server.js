@@ -11,7 +11,7 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-const QUEUE_TIMEOUT = 45000; // 排队超时 45 毫秒
+const QUEUE_TIMEOUT = 45000; // 排队超时 45 秒
 
 // 等待匹配队列：{ id, socket, singers, timer }
 let waitingQueue = [];
